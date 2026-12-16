@@ -12,3 +12,42 @@ button.btn.red{font-family:DM,Arial,sans-serif;font-size:16px;font-weight:750}
 .qrgrid a:not(.download){min-height:38px}
 .deskfoot{justify-content:end}
 @media(max-width:580px){.toolbar .btn{height:40px}.toolbar .btn .btnInner{font-size:13px}.gate form{padding:20px}.gate h1{margin-bottom:6px}}
+.photo.uploaded{background-image:none;overflow:hidden;position:relative}
+.photo.uploaded img,.preview>img{width:100%;height:100%;display:block;object-fit:cover}
+.photo.uploaded img{position:absolute;inset:0}
+.inventory .stock{grid-template-columns:78px minmax(0,1fr) auto;gap:12px 15px;padding:16px 16px 7px}
+.stockName,.deleting b,.product h3,.info p{overflow-wrap:anywhere}
+.stockName p{margin-top:3px}
+.stock .actions{display:flex;grid-column:1/-1;gap:5px;border-top:1px solid var(--line);padding-top:5px}
+.stock .actions button{flex:1;min-height:41px;font-size:14px;border-radius:10px}
+.stock .actions button:last-child{color:#b52c1c}
+.stock .actions button:hover,.presets:hover{background:var(--paper)}
+.newDish input[hidden]{display:none}
+.newDish textarea{min-height:64px}
+.photoField{min-width:0}
+.uploadRow,.deleting{display:grid;grid-template-columns:1fr 1.14fr;align-items:stretch;gap:12px;margin:9px 0 6px}
+.preview{position:relative;overflow:hidden;border-radius:12px;min-height:104px;background:var(--paper)}
+.preview .photo,.preview>img{position:absolute;inset:0;aspect-ratio:auto;height:100%}
+.preview .photo:not(.uploaded){background-size:405% auto}
+.sources{display:flex;flex-direction:column;gap:8px}
+.sources button,.deleteActions>button:first-child{border:1px solid var(--line);flex:1;min-height:46px;font-size:15px;border-radius:12px}
+.sources button:first-child{background:var(--orange);border-color:var(--orange)}
+.presets{width:100%;font-size:14px;min-height:40px;color:var(--muted);justify-content:space-between}
+.presets[aria-expanded=true] svg{transform:rotate(180deg)}
+.deleting{grid-template-columns:94px 1fr;align-items:center;font-size:18px}
+.deleting .photo{border-radius:10px}
+.deleteActions{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+.saveAction .btn{width:100%}
+@media(max-width:580px){
+ .inventory .stock{grid-template-columns:60px minmax(0,1fr) 78px;padding:12px 12px 5px;gap:10px}
+ .stock .availability{flex-direction:column-reverse;min-height:46px}
+ .stockName b{font-size:15px}.stockName p{font-size:13px}
+ .stock .actions button{min-height:44px}
+ .preview .photo:not(.uploaded){background-size:405% auto}
+ .newDish .deleteActions .btn{font-size:14px}
+ .newDish input,.newDish select{font-size:16px}
+}
+@media(max-width:328px){
+ .uploadRow{grid-template-columns:1fr 1fr}
+ .sources button{font-size:13px;gap:5px}
+}

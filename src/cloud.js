@@ -18,3 +18,31 @@ export async function login(password){
  try{await api('admin');return true}catch{await logout();throw Error('No fue posible abrir el panel de cocina.')}
 }
 export async function logout(){await db.auth.signOut({scope:'local'})}
+
+const photos=db.storage.from('ambar-productos')
+export function photoUrl(file){
+ return photos.getPublicUrl(file).data.publicUrl
+}
+async function removeUnused(file){
+ if(!file)return
+ // Storage also rejects removal if a product still references this file.
+ const {error}=await photos.remove([file])
+ if(error)console.warn('No se pudo retirar una foto sin usar.')
+}
+export async function saveProduct(action,values,file){
+ let uploaded
+ if(file){
+  const path=crypto.randomUUID()+'.jpg'
+  const {error}=await photos.upload(path,file,{contentType:'image/jpeg',cacheControl:'86400',upsert:false})
+  if(error)throw Error('No se pudo subir la foto. Revisa tu conexión y vuelve a intentarlo.')
+  uploaded=path
+ }
+ let result
+ try{
+  result=await api('admin/'+action,{...values,image:uploaded??values.image})
+ }catch(error){
+  await removeUnused(uploaded).catch(()=>{})
+  throw error
+ }
+ await removeUnused(result.unused).catch(()=>{})
+}

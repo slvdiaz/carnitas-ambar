@@ -8,9 +8,10 @@ import '@astryxdesign/core/astryx.css'
 import '@astryxdesign/theme-neutral/theme.css'
 import '@fontsource/lilita-one/latin-400.css'
 import './app.css'
+import './controls.css'
 import {Armchair,ReceiptText,ShoppingBag,Sandwich,CupSoda,IceCreamBowl,LayoutGrid,ChefHat,Clock3,Check,CheckCheck,CircleCheck,BellRing,Volume2,VolumeX,QrCode,ClipboardList,History,Flame,Trash2,CookingPot,HandPlatter,Search,Minus,Plus,X,ArrowRight,ChevronRight,TriangleAlert,MapPin,ClipboardCheck,Utensils,Download,RefreshCw} from 'lucide-react'
-import {api,staff,table,base} from './cloud'
-import {Gate,NewDish} from './controls'
+import {api,staff,table,base,photoUrl} from './cloud'
+import {Gate,ProductEditor,Inventory} from './controls'
 const stages=['Recibido','En preparación','Listo para servir','Entregado','Cancelado']
 const fmt=n=>String(n).padStart(2,'0'),money=n=>'$'+n.toLocaleString('es-MX')
 const price=items=>items.reduce((a,p)=>a+p.qty*p.price,0)
@@ -39,12 +40,15 @@ function Modal({title,close,children}){
  return <dialog aria-label={title} ref={ref} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===ref.current)close()}}><div className="sheet">
  <Row justify="between" cls="modalhead"><h2>{title}</h2><button className="round" aria-label="Cerrar" onClick={close}><X/></button></Row>{children}</div></dialog>
 }
-function Photo({id}){return <div className="photo" aria-hidden="true" style={{backgroundPosition:(.5+id%4*33)+'% '+(.5+Math.floor(id/4)*49.5)+'%'}}/>}
+function Photo({id,image}){
+ const [failed,setFailed]=state('')
+ if(image&&image!==failed)return <div className="photo uploaded"><img src={photoUrl(image)} alt="" onError={()=>setFailed(image)}/></div>
+ return <div className="photo" aria-hidden="true" style={{backgroundPosition:(.5+id%4*33)+'% '+(.5+Math.floor(id/4)*49.5)+'%'}}/>}
 function Qty({n,set,min=0}){return <div className="qty"><button aria-label="Quitar una unidad" disabled={n<=min} onClick={()=>set(n-1)}>{n===1&&!min?<Trash2 size={16}/>:<Minus size={17}/>}</button><b>{n}</b><button aria-label="Agregar una unidad" disabled={n>=30} onClick={()=>set(n+1)}><Plus size={17}/></button></div>}
 function Product({p,done}){
  const [n,set]=state(p.qty||1),[comment,write]=state(p.comment||'')
  const options=p.cat==='Tacos'?['Sin cebolla','Sin cilantro','Salsa aparte']:p.cat==='Bebidas'?['Sin hielo']:[]
- return <Stack gap={4}><div className="widephoto"><Photo id={p.photo??p.id}/></div>
+ return <Stack gap={4}><div className="widephoto"><Photo id={p.photo??p.id} image={p.image}/></div>
  <p>{p.desc}</p>
  <label>Indicaciones para cocina <small>(opcional)</small>
  <textarea value={comment} onChange={e=>write(e.target.value)} maxLength={150} placeholder="¿Cómo lo quieres?"/></label>
@@ -54,11 +58,12 @@ function Product({p,done}){
 }
 function Taco(){return <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M2 18C2 2 19 1 22 18H2ZM7 18Q8 8 14 7M4 11Q2 8 6 8Q6 4 10 6M14 12h.1M17 15h.1M12 15h.1"/></svg>}
 const cats=[['Todo',LayoutGrid],['Tacos',Taco],['Antojitos',Sandwich],['Para compartir',HandPlatter],['Bebidas',CupSoda],['Postres',IceCreamBowl]]
-function Hero(){return <section className="hero" aria-label="¡Hoy tocan tacos!">
+function Hero({products}){const lowest=Math.min(...(products||[]).filter(p=>p.cat==='Tacos'&&p.available).map(p=>p.price))
+ return <section className="hero" aria-label="¡Hoy tocan tacos!">
  <div className="rays"/><img className="happy" src="./hoy.svg" alt="¡Hoy tocan tacos!"/><img className="dish" src="./tacos.png" alt="Tacos de carnitas con limón"/>
  <svg className="accents" viewBox="0 0 1160 260" preserveAspectRatio="none" aria-hidden="true"><g fill="#dc2519"><path d="M71 74Q26 77 31 86Q35 93 71 74M73 64Q27 36 28 51Q30 60 73 64M78 58Q62 12 56 27Q54 35 78 58"/><path transform="translate(1156 201) rotate(180)" d="M71 74Q26 77 31 86Q35 93 71 74M73 64Q27 36 28 51Q30 60 73 64M78 58Q62 12 56 27Q54 35 78 58"/></g>
  {[[513,97,1],[109,219,.6],[1062,50,.72],[570,190,.7],[695,37,.5],[926,233,.75]].map(([x,y,s],i)=><path key={x} fill={i<3?'#241713':'#fff9ed'} transform={'translate('+x+' '+y+') scale('+s+')'} d="M0 -19Q2 -2 17 0Q2 2 0 19Q-2 2 -17 0Q-2 -2 0 -19"/>)}</svg>
- <div className="sticker"><span>DESDE</span><b>$26</b></div>
+ {Number.isFinite(lowest)&&<div className="sticker"><span>DESDE</span><b>{money(lowest)}</b></div>}
  </section>}
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 function Customer(){
@@ -68,10 +73,12 @@ function Customer(){
  const active=orders?.filter(o=>o.stage<3)||[]
  const products=menu?.products.filter(p=>(cat==='Todo'||cat===p.cat)&&plain(p.name+' '+p.desc).includes(plain(query.trim())))||[]
  const count=cart.reduce((a,p)=>a+p.qty,0)
- const closed=p=>menu&&!menu.products.some(v=>v.id===p.id&&v.available&&v.price===p.price)
+ const latest=p=>menu?.products.find(v=>v.id===p.id)
+ const changed=p=>latest(p)&&(latest(p).name!==p.name||latest(p).price!==p.price)
+ const closed=p=>menu&&(!latest(p)?.available||changed(p))
  function change(items){setCart(items);save('cart',items);warn('')}
  function add(p){
- const idx=cart.findIndex(c=>c.id===p.id&&c.comment===p.comment&&p.price===c.price&&c.qty+p.qty<=30)
+ const idx=cart.findIndex(c=>c.id===p.id&&c.name===p.name&&c.comment===p.comment&&p.price===c.price&&c.qty+p.qty<=30)
  change(idx===-1?[...cart,p]:cart.map((c,i)=>idx===i?{...c,qty:c.qty+p.qty}:c))
  }
  function close(){if(!sending){open(null);warn('')}}
@@ -81,7 +88,7 @@ function Customer(){
  const signature=JSON.stringify([cart,note]),prev=stored('intent',{}),id=prev.signature===signature?prev.id:token()
  save('intent',{signature,id})
  try{
- await api('pedir',{table,items:cart.map(({id,price,qty,comment})=>({id,price,qty,comment})),note,token:id})
+ await api('pedir',{table,items:cart.map(({id,name,price,qty,comment})=>({id,name,price,qty,comment})),note,token:id})
  save('orders',[id,...stored('orders',[]).filter(x=>x!==id)].slice(0,20))
  save('intent',{});change([]);write('');save('note','');await track();open('orders')
  }catch(e){warn(e.message.startsWith('Failed')||e.name==='TimeoutError'?'No se confirmó el envío. Reintenta con la misma orden.':e.message);update()}
@@ -95,17 +102,17 @@ function Customer(){
  </div></header>
  <main className="shell customer">
  <Alert message={offline||disconnected?'Sin conexión con la taquería. Intentando reconectar…':''}/>
- <Hero/>
+ <Hero products={menu?.products}/>
  {active.length>0&&<button className="statusStrip" onClick={()=>open('orders')}><Clock3 size={19}/> Pedido #{fmt(active[0].id)} · {stages[active[0].stage]}<ChevronRight size={18}/></button>}
  <div className="menutop"><h1>Nuestro menú</h1><div className="search"><Search size={19}/><input aria-label="Buscar en el menú" value={query} onChange={e=>search(e.target.value)} placeholder="Buscar en el menú"/>{query&&<button aria-label="Limpiar búsqueda" onClick={()=>search('')}><X size={18}/></button>}</div></div>
  <nav className="filters" aria-label="Categorías">{cats.map(([c,I])=><button key={c} aria-pressed={cat===c} onClick={()=>choose(c)}><I size={19}/>{c}</button>)}</nav>
  <div className="grid">{products.map(p=><article key={p.id} className={'product '+(!p.available?'sold':'')}>
- <button disabled={!p.available} className="details" onClick={()=>open({p})}><Photo id={p.photo??p.id}/>
+ <button disabled={!p.available} className="details" onClick={()=>open({p})}><Photo id={p.photo??p.id} image={p.image}/>
  {(!p.available||p.id===0)&&<span className="flag">{p.available?<><Flame size={14} fill="currentColor"/>Favorito</>:'Agotado'}</span>}
  <div className="info"><h3>{p.name}</h3><p>{p.desc}</p></div></button>
  <div className="cost"><strong>{money(p.price)}</strong>{p.available&&<button className="add" aria-label={'Agregar '+p.name} onClick={()=>add({...p,qty:1,comment:''})}><Plus size={23} strokeWidth={2.8}/></button>}</div>
  </article>)}</div>
- {!products.length&&<div className="empty">{menu?<><h3>Sin coincidencias</h3><button onClick={()=>{choose('Todo');search('')}}>Ver todo el menú</button></>:'Cargando menú…'}</div>}
+ {!products.length&&<div className="empty">{menu?.products.length===0?'Estamos actualizando la carta.':menu?<><h3>Sin coincidencias</h3><button onClick={()=>{choose('Todo');search('')}}>Ver todo el menú</button></>:'Cargando menú…'}</div>}
  <footer>Precios de demostración en MXN · Imágenes ilustrativas<br/><a href="https://maps.app.goo.gl/ZbGti8MWp2hPMUHw7" target="_blank" rel="noreferrer"><MapPin size={15}/>Carnitas Ámbar · Tepeapulco, Hidalgo</a></footer>
  </main>
  {count>0&&<button className="floating" onClick={showCart}><ShoppingBag size={20}/><b>{count}</b> Ver pedido <span>{money(price(cart))}</span><ChevronRight size={20}/></button>}
@@ -116,8 +123,8 @@ function Customer(){
  {!count?<div className="empty"><ShoppingBag/><h3>Tu pedido está vacío</h3><Btn onClick={close}>Explorar menú</Btn></div>:
  <Stack gap={4}>
  <fieldset disabled={sending}>{cart.map((p,i)=><div className="cartline" key={i}>
- <Photo id={p.photo??p.id}/><div><b>{p.name}</b>{p.comment&&<p>{p.comment}</p>}
- {closed(p)?<p className="bad">Ya no está disponible</p>:<button className="edit" onClick={()=>open({p,idx:i})}>Personalizar</button>}</div><div className="end"><b>{money(p.price*p.qty)}</b>
+ <Photo id={latest(p)?.photo??p.photo??p.id} image={menu?latest(p)?.image:p.image}/><div><b>{p.name}</b>{p.comment&&<p>{p.comment}</p>}
+ {closed(p)?<p className="bad">{changed(p)?'Cambió en el menú. Quítalo y vuelve a agregarlo.':'Ya no está disponible'}</p>:<button className="edit" onClick={()=>open({p:{...p,...latest(p)},idx:i})}>Personalizar</button>}</div><div className="end"><b>{money(p.price*p.qty)}</b>
  <Qty n={p.qty} set={qty=>change(cart.map((v,k)=>k===i?{...v,qty}:v).filter(v=>v.qty))}/></div></div>)}
  <label>Nota para cocina <small>(opcional)</small><textarea value={note} onChange={e=>{write(e.target.value);save('note',e.target.value)}} maxLength={180} placeholder="Ej. Traer las salsas aparte"/></label></fieldset>
  <Row justify="between"><h3>Total en MXN</h3><h3>{money(price(cart))}</h3></Row>
@@ -134,7 +141,7 @@ function Customer(){
 function Lines({o}){return <div className="lines">{o.items.map((p,i)=><div key={i}><span>{p.qty}×</span><div>{p.name}{p.comment&&<p>{p.comment}</p>}</div></div>)}{o.note&&<aside>{o.note}</aside>}</div>}
 const tabs=[['Pedidos',ClipboardList],['Historial',History],['Productos',Utensils],['Mesas y QR',QrCode]]
 function Kitchen({exit}){
- const [adding,addNew]=state(false)
+ const [editor,edit]=state(null)
  const [feed,refresh,down]=useFeed(()=>api('admin'),2000)
  const [tab,go]=state(0),[selected,select]=state(0),[dialog,ask]=state(null),[sound,toggle]=state(false),[error,warn]=state(''),[pending,lock]=state(false)
  const audio=useRef(null),last=useRef(null)
@@ -168,19 +175,19 @@ function Kitchen({exit}){
  <main className="desk"><nav className="tabs">{tabs.map(([name,I],i)=><button key={name} aria-pressed={tab===i} onClick={()=>{go(i);warn('')}}><I size={19}/>{name}</button>)}</nav>
  <Alert message={down?'Se perdió la conexión. Reintentando…':error}/>
  <div className="toolbar"><h1>{['Pedidos en cocina','Historial de pedidos','Productos','Mesas y códigos QR'][tab]}</h1>
- {tab===2&&<Btn kind="red" label="Agregar producto" disabled={down} onClick={()=>addNew(true)}><Plus size={19}/>Agregar producto</Btn>}
+ {tab===2&&<Btn kind="red" label="Agregar producto" disabled={down} onClick={()=>edit({})}><Plus size={19}/>Agregar producto</Btn>}
  {tab<2&&<select aria-label="Filtrar por mesa" value={selected} onChange={e=>select(Number(e.target.value))}><option value={0}>Todas las mesas</option>{tables.map(t=><option key={t} value={t}>Mesa {fmt(t)}</option>)}</select>}</div>
  {!feed?<p>Conectando…</p>:tab===0?<div className="board">{[['Nuevos',BellRing],['En preparación',CookingPot],['Listos',HandPlatter]].map(([label,I],i)=>{
  const col=active.filter(o=>o.stage===i)
  return <section key={label} className={'col c'+i}><h2><I size={21}/>{label}<span>{col.length}</span></h2>{col.length?col.map(ticket):<div className="empty"><ClipboardCheck/>Sin pedidos</div>}</section>
- })}</div>:tab===1?<div className="archive">{shown.filter(o=>o.stage>=3).sort((a,b)=>b.changed-a.changed).map(ticket)}{!shown.some(o=>o.stage>=3)&&<p>Aún no hay pedidos cerrados.</p>}</div>:tab===2?<div className="inventory">{feed.products.map(p=><div key={p.id} className="stock"><Photo id={p.photo??p.id}/><div><b>{p.name}</b><p>{money(p.price)}</p></div><button role="switch" aria-checked={p.available} aria-label={p.name} disabled={pending||down} onClick={()=>submit('producto',{id:p.id,available:!p.available})}>{p.available?'Disponible':'Agotado'}<i/></button></div>)}</div>:
+ })}</div>:tab===1?<div className="archive">{shown.filter(o=>o.stage>=3).sort((a,b)=>b.changed-a.changed).map(ticket)}{!shown.some(o=>o.stage>=3)&&<p>Aún no hay pedidos cerrados.</p>}</div>:tab===2?<Inventory products={feed.products} Photo={Photo} edit={edit} disable={pending||down} toggle={p=>submit('producto',{id:p.id,available:!p.available})}/>:
  <><p>Cada código abre el menú de su mesa desde cualquier conexión a internet.</p><div className="qrgrid">{tables.map(n=>{
  const url=base+'?mesa='+n,src='./mesas/mesa-'+n
  return <article key={n}><h3>Mesa {fmt(n)}</h3><img width="160" height="160" src={src+'.png'} alt={'QR de la mesa '+n}/><a href={url} target="_blank" rel="noreferrer">{url}</a><Row justify="center"><a className="download" href={src+'.pdf'} download><Download size={16}/>Folleto</a><a className="download" href={src+'.ndef'} download><Download size={16}/>NFC</a></Row></article>
  })}</div></>}
  <div className="deskfoot"><span>Demo · {tab===1?'Últimos 150 pedidos cerrados':'Carnitas Ámbar'}</span>
  {orders.some(o=>o.example)&&<button onClick={()=>ask('examples')}>Quitar pedidos de ejemplo</button>}<a href="./?mesa=1" target="_blank">Abrir menú</a><button onClick={exit}>Cerrar sesión</button></div></main>
- {adding&&<Modal title="Agregar producto" close={()=>addNew(false)}><NewDish cats={cats} Photo={Photo} done={async()=>{await refresh();addNew(false)}}/></Modal>}
+ {editor&&<ProductEditor {...editor} Modal={Modal} cats={cats} Photo={Photo} done={async()=>{await refresh();edit(null)}} close={()=>edit(null)}/>}
  {dialog&&<Modal title={dialog==='examples'?'¿Quitar los ejemplos?':'¿Cancelar el pedido #'+fmt(dialog.id)+'?'} close={()=>ask(null)}><Stack gap={4}><p>{dialog==='examples'?'Se eliminarán únicamente los pedidos iniciales marcados como ejemplo.':'La mesa '+dialog.table+' verá el pedido como cancelado.'}</p><Btn kind="red" disabled={pending} onClick={()=>dialog==='examples'?submit('ejemplos'):advance(dialog,4)}>{dialog==='examples'?'Quitar ejemplos':'Confirmar cancelación'}</Btn></Stack></Modal>}
  </div>
 }
