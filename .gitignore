@@ -1,0 +1,8 @@
+node_modules/
+.env*
+*.log
+*.sqlite*
+supabase/.temp/
+supabase/.branches/
+supabase/config.jsonc
+*.local.*

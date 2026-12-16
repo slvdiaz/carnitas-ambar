@@ -1,0 +1,36 @@
+{
+  "name": "ambar",
+  "version": "1.0.0",
+  "description": "",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/slvdiaz/carnitas-ambar.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/slvdiaz/carnitas-ambar/issues"
+  },
+  "homepage": "https://github.com/slvdiaz/carnitas-ambar#readme",
+  "dependencies": {
+    "@astryxdesign/core": "0.7.25",
+    "@astryxdesign/theme-neutral": "0.7.25",
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource/lilita-one": "5.3.1",
+    "@stylexjs/stylex": "0.19.2",
+    "@supabase/supabase-js": "2.120.1",
+    "esbuild": "0.28.2",
+    "lucide-react": "1.92.0",
+    "qrcode": "1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

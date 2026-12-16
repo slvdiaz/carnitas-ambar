@@ -1,0 +1,7 @@
+const fs=require('node:fs')
+require('esbuild').buildSync({entryPoints:['src/app.jsx'],bundle:true,external:['./carta.png'],minify:true,loader:{'.woff2':'dataurl','.woff':'dataurl'},outfile:'docs/app.js',define:{'process.env.NODE_ENV':'"production"'}})
+const hash=require('crypto').createHash('sha256')
+for(const f of ['app.js','app.css'])hash.update(fs.readFileSync('docs/'+f))
+const version=hash.digest('hex').slice(0,10)
+const html=fs.readFileSync('src/index.html','utf8').replaceAll('VERSION',version)
+fs.writeFileSync('docs/index.html',html)
