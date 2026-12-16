@@ -12,14 +12,11 @@ import './controls.css'
 import {ArrowUpRight} from 'lucide-react'
 import {Armchair,ReceiptText,ShoppingBag,Sandwich,CupSoda,IceCreamBowl,LayoutGrid,ChefHat,Clock3,Check,CheckCheck,CircleCheck,BellRing,Volume2,VolumeX,QrCode,ClipboardList,History,Flame,Trash2,CookingPot,HandPlatter,Search,Minus,Plus,X,ArrowRight,ChevronRight,TriangleAlert,MapPin,ClipboardCheck,Utensils,Download,RefreshCw} from 'lucide-react'
 import {api,staff,table,base,photoUrl} from './cloud'
+import {useVisit,token} from './visit'
 import {Gate,ProductEditor,Inventory} from './controls'
 const stages=['Recibido','En preparación','Listo para servir','Entregado','Cancelado']
 const fmt=n=>String(n).padStart(2,'0'),money=n=>'$'+n.toLocaleString('es-MX')
 const price=items=>items.reduce((a,p)=>a+p.qty*p.price,0)
-const key=s=>'ambar-cloud-'+table+'-'+s
-const stored=(s,fallback)=>{try{return JSON.parse(localStorage.getItem(key(s)))??fallback}catch{return fallback}}
-function save(s,v){localStorage.setItem(key(s),JSON.stringify(v))}
-function token(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')}
 function useFeed(load,delay){
  const [data,set]=state(null),[offline,off]=state(false),version=useRef(0),inFlight=useRef(false)
  async function refresh(){
@@ -94,6 +91,10 @@ function ReviewLink(){
  </section>
 }
 function Customer(){
+ const visit=useVisit()
+ return <CustomerMenu key={visit.id} {...visit}/>
+}
+function CustomerMenu({stored,save}){
  const [cat,choose]=state('Todo'),[query,search]=state(''),[modal,open]=state(null),[cart,setCart]=state(()=>stored('cart',[])),[note,write]=state(()=>stored('note','')),[sending,busy]=state(false),[error,warn]=state('')
  const [menu,update,offline]=useFeed(()=>api('menu'),5000)
  const [orders,track,disconnected]=useFeed(()=>{const tokens=stored('orders',[]);return tokens.length?api('seguir',{tokens}):[]},2200)

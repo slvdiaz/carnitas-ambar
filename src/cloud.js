@@ -10,6 +10,10 @@ export async function api(op,data={}){
  if(error) throw Error(error.code==='P0001'?error.message:'No se pudo completar la solicitud. Revisa tu conexión y vuelve a intentarlo.')
  return result
 }
+export async function renewVisit(tokens){
+ const {error}=await db.rpc('ambar_activity',{tokens}).abortSignal(AbortSignal.timeout(10000))
+ if(error)throw error
+}
 export async function login(password){
  if(password!=null){
  const {error}=await db.auth.signInWithPassword({email:'cocina@carnitas-ambar.example.com',password})

@@ -10,6 +10,8 @@ La interfaz usa React 19, Astryx y Supabase. Instala las dependencias con `npm c
 
 La configuración del cliente solo incluye la URL y la clave publicable de Supabase. La autorización depende de Supabase Auth y de la lista de personal en el esquema privado. Las migraciones están en `supabase/migrations`. El catálogo inicial se carga al aplicar la primera migración. Cada mesa conserva sus comprobantes en el dispositivo desde el que se pidió.
 
+La visita caduca tras dos horas de inactividad por navegador y mesa. Tocar, escribir o desplazarse en el menú reinicia el plazo. Recargar, consultar automáticamente pedidos y cambiar el estado desde cocina no lo reinician. Al vencer, el menú limpia el carrito, la nota, el intento de envío y las claves de seguimiento al ejecutarse de nuevo. Supabase también limita la consulta de cada pedido a dos horas desde su creación o última interacción registrada. El historial de cocina se conserva.
+
 Los enlaces impresos apuntan a esta ruta de Pages. Los archivos de impresión y NFC para cada mesa están en `docs/mesas`. Si cambia el dominio, actualiza los archivos antes de imprimir.
 
 ## Productos y fotografías
