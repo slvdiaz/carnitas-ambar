@@ -9,6 +9,7 @@ import '@astryxdesign/theme-neutral/theme.css'
 import '@fontsource/lilita-one/latin-400.css'
 import './app.css'
 import './controls.css'
+import {ArrowUpRight,MessageSquareText} from 'lucide-react'
 import {Armchair,ReceiptText,ShoppingBag,Sandwich,CupSoda,IceCreamBowl,LayoutGrid,ChefHat,Clock3,Check,CheckCheck,CircleCheck,BellRing,Volume2,VolumeX,QrCode,ClipboardList,History,Flame,Trash2,CookingPot,HandPlatter,Search,Minus,Plus,X,ArrowRight,ChevronRight,TriangleAlert,MapPin,ClipboardCheck,Utensils,Download,RefreshCw} from 'lucide-react'
 import {api,staff,table,base,photoUrl} from './cloud'
 import {Gate,ProductEditor,Inventory} from './controls'
@@ -66,11 +67,23 @@ function Hero({products}){const lowest=Math.min(...(products||[]).filter(p=>p.ca
  {Number.isFinite(lowest)&&<div className="sticker"><span>DESDE</span><b>{money(lowest)}</b></div>}
  </section>}
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+const reviewUrl='https://search.google.com/local/writereview?placeid=ChIJUXygPgC10YURJF_iwgJVt44'
+function ReviewLink(){
+ return <a className="reviewLink" href={reviewUrl} target="_blank" rel="noopener noreferrer">
+  <span className="reviewIcon"><MessageSquareText aria-hidden="true" size={25}/></span>
+  <span className="reviewText">
+   <strong>¿Qué tal tu visita?</strong>
+   <span>Dejar una reseña en Google Maps</span>
+  </span>
+  <ArrowUpRight aria-hidden="true" size={23}/>
+ </a>
+}
 function Customer(){
  const [cat,choose]=state('Todo'),[query,search]=state(''),[modal,open]=state(null),[cart,setCart]=state(()=>stored('cart',[])),[note,write]=state(()=>stored('note','')),[sending,busy]=state(false),[error,warn]=state('')
  const [menu,update,offline]=useFeed(()=>api('menu'),5000)
  const [orders,track,disconnected]=useFeed(()=>{const tokens=stored('orders',[]);return tokens.length?api('seguir',{tokens}):[]},2200)
  const active=orders?.filter(o=>o.stage<3)||[]
+ const delivered=orders?.[0]?.stage===3
  const products=menu?.products.filter(p=>(cat==='Todo'||cat===p.cat)&&plain(p.name+' '+p.desc).includes(plain(query.trim())))||[]
  const count=cart.reduce((a,p)=>a+p.qty,0)
  const latest=p=>menu?.products.find(v=>v.id===p.id)
@@ -103,6 +116,7 @@ function Customer(){
  <main className="shell customer">
  <Alert message={offline||disconnected?'Sin conexión con la taquería. Intentando reconectar…':''}/>
  <Hero products={menu?.products}/>
+ {delivered&&!active.length&&<ReviewLink/>}
  {active.length>0&&<button className="statusStrip" onClick={()=>open('orders')}><Clock3 size={19}/> Pedido #{fmt(active[0].id)} · {stages[active[0].stage]}<ChevronRight size={18}/></button>}
  <div className="menutop"><h1>Nuestro menú</h1><div className="search"><Search size={19}/><input aria-label="Buscar en el menú" value={query} onChange={e=>search(e.target.value)} placeholder="Buscar en el menú"/>{query&&<button aria-label="Limpiar búsqueda" onClick={()=>search('')}><X size={18}/></button>}</div></div>
  <nav className="filters" aria-label="Categorías">{cats.map(([c,I])=><button key={c} aria-pressed={cat===c} onClick={()=>choose(c)}><I size={19}/>{c}</button>)}</nav>
@@ -113,6 +127,7 @@ function Customer(){
  <div className="cost"><strong>{money(p.price)}</strong>{p.available&&<button className="add" aria-label={'Agregar '+p.name} onClick={()=>add({...p,qty:1,comment:''})}><Plus size={23} strokeWidth={2.8}/></button>}</div>
  </article>)}</div>
  {!products.length&&<div className="empty">{menu?.products.length===0?'Estamos actualizando la carta.':menu?<><h3>Sin coincidencias</h3><button onClick={()=>{choose('Todo');search('')}}>Ver todo el menú</button></>:'Cargando menú…'}</div>}
+ {(!delivered||active.length>0)&&<ReviewLink/>}
  <footer>Precios de demostración en MXN · Imágenes ilustrativas<br/><a href="https://maps.app.goo.gl/ZbGti8MWp2hPMUHw7" target="_blank" rel="noreferrer"><MapPin size={15}/>Carnitas Ámbar · Tepeapulco, Hidalgo</a></footer>
  </main>
  {count>0&&<button className="floating" onClick={showCart}><ShoppingBag size={20}/><b>{count}</b> Ver pedido <span>{money(price(cart))}</span><ChevronRight size={20}/></button>}
@@ -134,7 +149,9 @@ function Customer(){
  {orders?.length?orders.map(o=><section key={o.id} className="track"><Row justify="between"><h3>Pedido #{fmt(o.id)}</h3><b>Mesa {fmt(o.table)}</b></Row>
  <div className={'stage s'+o.stage} aria-live="polite">{stages[o.stage]}</div>
  {o.stage!==4&&<div className="progress">{stages.slice(0,4).map((s,i)=><i key={i} className={i<=o.stage?'done':''}/>)}</div>}
- <Lines o={o}/><strong>Total {money(o.total)}</strong></section>):<div className="empty"><ReceiptText/><h3>Aún no has enviado pedidos</h3></div>}
+ <Lines o={o}/><strong>Total {money(o.total)}</strong>
+ {delivered&&o.id===orders[0].id&&<ReviewLink/>}
+ </section>):<div className="empty"><ReceiptText/><h3>Aún no has enviado pedidos</h3></div>}
  <Btn kind="full" onClick={close}>Volver al menú</Btn></Modal>}
  </>
 }
