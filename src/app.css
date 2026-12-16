@@ -53,25 +53,52 @@ header{border-bottom:1px solid var(--line);background:var(--paper)}
 .add:hover{background:#ff771c}.round{background:#f3efe7}
 footer{text-align:center;color:var(--muted);font-size:14px;padding:38px 10px 112px}
 footer a{margin-top:8px;text-decoration:none}
-.reviewLink{display:flex;align-items:center;gap:15px;padding:18px 20px;margin:24px auto 0;border:1px solid #ffcb94;background:#ffedda;border-radius:18px;color:var(--ink);text-decoration:none}
-.reviewIcon{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:50%;background:var(--orange)}
-.reviewText{flex:1;display:flex;align-items:center;gap:20px;justify-content:space-between}
-.reviewText strong{font:400 24px/1.1 var(--display)}
-.reviewText span{font-size:16px;font-weight:750}
-.reviewLink:hover .reviewText span{text-decoration:underline;text-underline-offset:3px}
-.reviewLink:hover{border-color:var(--orange)}
-.reviewLink+.menutop{margin-top:22px}
-.track .reviewLink{margin-top:16px}
-@container (max-width:610px){
- .reviewLink{padding:14px 12px;gap:10px;margin-top:16px;border-radius:15px}
- .reviewIcon{width:39px;height:39px}
- .reviewIcon svg{width:21px}
- .reviewLink>svg{width:19px}
- .reviewText{display:grid;gap:4px}
- .reviewText strong{font-size:20px}
- .reviewText span{font-size:14px;line-height:1.25}
-}
 .customer,.track{container-type:inline-size}
+.reviewCard{
+ display:flex;align-items:center;justify-content:space-between;gap:18px;
+ margin:26px 0 0;padding:21px 30px;border-radius:22px;
+ background:linear-gradient(105deg,#fff2d8,#ffe7c9);
+ border:1px solid #ffcc8e;color:var(--ink)
+}
+.reviewIntro{display:flex;align-items:center;gap:15px}
+.reviewStar{width:73px}
+.reviewText{display:grid;gap:4px}
+.reviewText strong{font:400 29px/1.05 var(--display);letter-spacing:-.3px}
+.reviewText span{font-size:15px;color:#64402c}
+.reviewLink{
+ display:flex;align-items:center;justify-content:center;gap:12px;
+ color:white;background:#cf281a;text-decoration:none;font-size:16px;font-weight:800;
+ padding:10px 20px 10px 12px;min-height:54px;border-radius:40px;
+ box-shadow:0 4px 0 #762414;transition:transform .15s,background .15s,box-shadow .15s
+}
+.reviewGoogle{width:33px;height:33px;background:white;padding:6px;border-radius:50%}
+@media(hover:hover){.reviewLink:hover{background:#b32013;transform:translateY(-2px);box-shadow:0 6px 0 #762414}}
+.reviewLink:active{transform:translateY(3px);box-shadow:0 1px 0 #762414}
+.reviewCard+.menutop{margin-top:22px}
+.track .reviewCard{margin-top:16px}
+@container (max-width:740px){
+ .reviewCard{display:grid;justify-content:stretch;gap:14px;padding:15px 16px 19px;border-radius:19px;margin-top:18px}
+ .reviewIntro{gap:12px;justify-content:center}
+ .reviewStar{width:57px}
+ .reviewText{gap:3px}
+ .reviewText strong{font-size:24px}
+ .reviewText span{font-size:14px}
+ .reviewLink{justify-self:center;width:min(100%,370px);font-size:15px;gap:9px;min-height:48px;padding:9px 14px 9px 10px;box-shadow:0 3px 0 #762414}
+ .reviewGoogle{width:29px;height:29px;padding:5px}
+}
+@container (max-width:343px){
+ .reviewCard{padding:13px 11px 16px;gap:12px}
+ .reviewText strong{font-size:22px}
+ .reviewText span{font-size:13px}
+ .reviewStar{width:48px}
+ .reviewLink{gap:7px;font-size:14px;padding:9px 11px}
+ .reviewLink>svg:last-child{width:17px}
+}
+@container (max-width:310px){
+ .reviewLink{font-size:14px;gap:6px;padding-inline:8px;text-align:center}
+ .reviewLink>svg:last-child{display:none}
+ .reviewIntro{gap:9px}
+}
 .floating{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;translate:-50% 0;min-width:min(404px,92%);z-index:3;box-shadow:0 6px 24px #24171330;padding:16px 20px;gap:12px}
 .floating span{margin-left:auto}
 .statusStrip{margin-top:15px;border-radius:12px;padding:13px 18px;background:#dbf5e9;color:#076449;width:100%}

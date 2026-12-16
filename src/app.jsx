@@ -9,7 +9,7 @@ import '@astryxdesign/theme-neutral/theme.css'
 import '@fontsource/lilita-one/latin-400.css'
 import './app.css'
 import './controls.css'
-import {ArrowUpRight,MessageSquareText} from 'lucide-react'
+import {ArrowUpRight} from 'lucide-react'
 import {Armchair,ReceiptText,ShoppingBag,Sandwich,CupSoda,IceCreamBowl,LayoutGrid,ChefHat,Clock3,Check,CheckCheck,CircleCheck,BellRing,Volume2,VolumeX,QrCode,ClipboardList,History,Flame,Trash2,CookingPot,HandPlatter,Search,Minus,Plus,X,ArrowRight,ChevronRight,TriangleAlert,MapPin,ClipboardCheck,Utensils,Download,RefreshCw} from 'lucide-react'
 import {api,staff,table,base,photoUrl} from './cloud'
 import {Gate,ProductEditor,Inventory} from './controls'
@@ -69,14 +69,29 @@ function Hero({products}){const lowest=Math.min(...(products||[]).filter(p=>p.ca
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 const reviewUrl='https://search.google.com/local/writereview?placeid=ChIJUXygPgC10YURJF_iwgJVt44'
 function ReviewLink(){
- return <a className="reviewLink" href={reviewUrl} target="_blank" rel="noopener noreferrer">
-  <span className="reviewIcon"><MessageSquareText aria-hidden="true" size={25}/></span>
-  <span className="reviewText">
-   <strong>¿Qué tal tu visita?</strong>
-   <span>Dejar una reseña en Google Maps</span>
-  </span>
-  <ArrowUpRight aria-hidden="true" size={23}/>
- </a>
+ return <section className="reviewCard">
+  <div className="reviewIntro">
+   <svg className="reviewStar" viewBox="0 0 78 72" aria-hidden="true">
+    <g transform="rotate(-12 39 36)" strokeLinejoin="round">
+     <path fill="#281a14" stroke="#281a14" strokeWidth="6" transform="translate(1 3)" d="M39 8 48 26 68 29 53 43 57 62 39 53 21 62 25 43 10 29 30 26Z"/>
+     <path fill="#ffb320" stroke="#fff" strokeWidth="5" d="M39 8 48 26 68 29 53 43 57 62 39 53 21 62 25 43 10 29 30 26Z"/>
+     <path d="M30 33v4m17-4v4m-14 5q6 6 12 0" fill="none" stroke="#281a14" strokeWidth="3.3" strokeLinecap="round"/>
+    </g>
+    <path fill="#d92b1c" d="M53 12Q55 -2 60 2T53 12M59 15Q71 3 73 9T59 15M12 26Q-2 27 1 21T12 26M15 20Q2 12 8 10T15 20"/>
+   </svg>
+   <div className="reviewText"><strong>¿Qué tal tu visita?</strong><span>Tu opinión nos ayuda a mejorar.</span></div>
+  </div>
+  <a className="reviewLink" href={reviewUrl} target="_blank" rel="noopener noreferrer">
+   <svg className="reviewGoogle" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.33v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.1Z"/>
+    <path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.65l-3.57-2.76c-.98.66-2.23 1.05-3.71 1.05-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"/>
+    <path fill="#fbbc05" d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.15a11 11 0 0 0 0 9.9Z"/>
+    <path fill="#ea4335" d="M12 5.36c1.62 0 3.07.56 4.21 1.65l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.85 6.05l3.69 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/>
+   </svg>
+   Dejar reseña en Google Maps
+   <ArrowUpRight aria-hidden="true" size={20} strokeWidth={2.6}/>
+  </a>
+ </section>
 }
 function Customer(){
  const [cat,choose]=state('Todo'),[query,search]=state(''),[modal,open]=state(null),[cart,setCart]=state(()=>stored('cart',[])),[note,write]=state(()=>stored('note','')),[sending,busy]=state(false),[error,warn]=state('')
