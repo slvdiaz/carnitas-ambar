@@ -53,7 +53,7 @@ header{border-bottom:1px solid var(--line);background:var(--paper)}
 .add:hover{background:#ff771c}.round{background:#f3efe7}
 footer{text-align:center;color:var(--muted);font-size:14px;padding:38px 10px 112px}
 footer a{margin-top:8px;text-decoration:none}
-.customer,.track{container-type:inline-size}
+.track{container-type:inline-size}
 .reviewCard{
  display:flex;align-items:center;justify-content:space-between;gap:18px;
  margin:26px 0 0;padding:21px 30px;border-radius:22px;
@@ -74,7 +74,6 @@ footer a{margin-top:8px;text-decoration:none}
 .reviewGoogle{width:33px;height:33px;background:white;padding:6px;border-radius:50%}
 @media(hover:hover){.reviewLink:hover{background:#b32013;transform:translateY(-2px);box-shadow:0 6px 0 #762414}}
 .reviewLink:active{transform:translateY(3px);box-shadow:0 1px 0 #762414}
-.reviewCard+.menutop{margin-top:22px}
 .track .reviewCard{margin-top:16px}
 @container (max-width:740px){
  .reviewCard{display:grid;justify-content:stretch;gap:14px;padding:15px 16px 19px;border-radius:19px;margin-top:18px}

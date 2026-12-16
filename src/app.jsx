@@ -131,7 +131,6 @@ function Customer(){
  <main className="shell customer">
  <Alert message={offline||disconnected?'Sin conexión con la taquería. Intentando reconectar…':''}/>
  <Hero products={menu?.products}/>
- {delivered&&!active.length&&<ReviewLink/>}
  {active.length>0&&<button className="statusStrip" onClick={()=>open('orders')}><Clock3 size={19}/> Pedido #{fmt(active[0].id)} · {stages[active[0].stage]}<ChevronRight size={18}/></button>}
  <div className="menutop"><h1>Nuestro menú</h1><div className="search"><Search size={19}/><input aria-label="Buscar en el menú" value={query} onChange={e=>search(e.target.value)} placeholder="Buscar en el menú"/>{query&&<button aria-label="Limpiar búsqueda" onClick={()=>search('')}><X size={18}/></button>}</div></div>
  <nav className="filters" aria-label="Categorías">{cats.map(([c,I])=><button key={c} aria-pressed={cat===c} onClick={()=>choose(c)}><I size={19}/>{c}</button>)}</nav>
@@ -142,7 +141,6 @@ function Customer(){
  <div className="cost"><strong>{money(p.price)}</strong>{p.available&&<button className="add" aria-label={'Agregar '+p.name} onClick={()=>add({...p,qty:1,comment:''})}><Plus size={23} strokeWidth={2.8}/></button>}</div>
  </article>)}</div>
  {!products.length&&<div className="empty">{menu?.products.length===0?'Estamos actualizando la carta.':menu?<><h3>Sin coincidencias</h3><button onClick={()=>{choose('Todo');search('')}}>Ver todo el menú</button></>:'Cargando menú…'}</div>}
- {(!delivered||active.length>0)&&<ReviewLink/>}
  <footer>Precios de demostración en MXN · Imágenes ilustrativas<br/><a href="https://maps.app.goo.gl/ZbGti8MWp2hPMUHw7" target="_blank" rel="noreferrer"><MapPin size={15}/>Carnitas Ámbar · Tepeapulco, Hidalgo</a></footer>
  </main>
  {count>0&&<button className="floating" onClick={showCart}><ShoppingBag size={20}/><b>{count}</b> Ver pedido <span>{money(price(cart))}</span><ChevronRight size={20}/></button>}
